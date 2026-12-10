@@ -43,7 +43,7 @@ La configuración antigua (Hyprland 0.53 `.conf` sobre JaKooLit, Waybar, Rofi, S
 | `bin/sleep-now`, `bin/lid-switch`, `bin/lid-inhibit` | Suspender (o suspend-then-hibernate si el equipo lo admite) y tapa del portátil estilo Mac: al cerrar apaga la pantalla y suspende si sigue cerrada 10 s; con monitor externo + cargador solo desactiva la interna. `lid-inhibit` bloquea a logind mientras Hyprland vive |
 | `install/laptop-system.sh` + `install/hibernate/` | **Solo portátil, con sudo:** reinicio de `slimbook-service` al despertar (si no, el botón de perfil de consumo deja de ir tras suspender) y `/swapfile` 34G (swappiness=1: solo para hibernar), resume en initramfs/GRUB, logind (tapa → suspend-then-hibernate) y hibernar tras 3 h suspendido en batería |
 | `install/99-hyprland-gpus.rules` | Regla udev del portátil: `/dev/dri/amd-igpu` y `/dev/dri/nvidia-dgpu` |
-| `link_hyprland_lua.sh` | Crea todos los enlaces en `~/.config` y `~/.local/bin` |
+| `link_hyprland_lua.sh` | Crea todos los enlaces en `~/.config` y `~/.local/bin`, y los de la terminal (`.zshrc`, `.vimrc`, Neovim, htop). Si ya hay un fichero real lo guarda como `<fichero>.bak-<fecha>` |
 
 Ojo: Noctalia guarda lo que se cambia desde su GUI en `~/.local/state/noctalia/settings.toml`, y eso **tiene prioridad**
 sobre `~/.config/noctalia/*.toml`. Si un ajuste del repo "no se aplica", mira ahí (pasó con el tema y la telemetría).
@@ -84,6 +84,23 @@ Si es inválida, Noctalia usa su paleta por defecto sin error visible: comprueba
   se sustituyó en `~/.bashrc` por el `source` de `trueline.sh` y un saludo fijo (fuera del repo).
   Para encontrar líneas lentas: `PS4='+ $EPOCHREALTIME ${BASH_SOURCE##*/}:$LINENO ' bash -xic exit 2> traza.txt`
   (ojo: con locale `es_ES` el decimal es una coma).
+
+## Terminal en un equipo nuevo (zsh + Neovim)
+
+1. **Paquetes (sudo):** `apt install zsh neovim fzf fd-find build-essential tree-sitter-cli unzip python3-venv`
+   y `chsh -s /usr/bin/zsh` (en Ubuntu 26.04 `chsh` da un *segfault* tras pedir la contraseña, pero el cambio se
+   aplica: compruébalo con `getent passwd $USER`). Rige desde el siguiente inicio de sesión.
+2. **zsh:** `git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh ~/.oh-my-zsh`, `antigen.zsh` en `~/`
+   (`https://raw.githubusercontent.com/zsh-users/antigen/develop/bin/antigen.zsh`) y `~/.p10k.zsh` copiado del
+   sobremesa (no está en el repo). El primer `zsh -i` descarga los plugins y powerlevel10k. Arranque ≈ 120 ms.
+3. **Neovim ≥ 0.12:** la rama `main` de nvim-treesitter lo exige (con 0.11 falla con `attempt to index field 'list'`).
+   Ubuntu 26.04 trae 0.11: se usa el tar oficial de GitHub (verificar el sha256 del release) en
+   `~/.local/opt/nvim-<versión>` con enlace `~/.local/bin/nvim`. Neovide: binario del release en `~/.local/bin/neovide`
+   + `~/.local/share/applications/neovide.desktop`.
+4. **Plugins:** `nvim --headless "+Lazy! sync" +qa`; servidores: `nvim --headless -c "MasonInstall clangd rust-analyzer
+   lua-language-server ruff" -c qa`; los analizadores de treesitter se compilan al abrir Neovim (necesitan
+   `tree-sitter-cli` y un compilador de C).
+5. `link_hyprland_lua.sh` enlaza `fd` → `fdfind` en `~/.local/bin` si hace falta.
 
 ## GPU: evitar la NVIDIA cuando se pueda
 

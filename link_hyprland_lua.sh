@@ -1,5 +1,5 @@
 #!/bin/sh
-# Enlaza la config de Hyprland (Lua, 0.57+) + Noctalia + kitty + agente IA (OpenCode/Qwen4)
+# Enlaza la config de Hyprland (Lua, 0.57+) + Noctalia + kitty + agente IA (OpenCode/Qwen4) + terminal (zsh, Neovim, htop)
 set -e
 cd "$(dirname "$0")"
 R=$PWD
@@ -7,6 +7,8 @@ R=$PWD
 # Solo (re)crea el enlace si no apunta ya al sitio correcto: Hyprland recarga al cambiar
 # los ficheros y vería el hueco momentáneo de "ln -sf" como un error de configuración.
 link() { [ "$(readlink "$2")" = "$1" ] || ln -sfn "$1" "$2"; }
+# Igual, pero si ya hay un fichero real (no enlace) lo guarda antes como <fichero>.bak-<fecha>
+link_keep() { [ -e "$2" ] && [ ! -L "$2" ] && mv "$2" "$2.bak-$(date +%Y%m%d-%H%M%S)"; link "$1" "$2"; }
 
 mkdir -p ~/.config/hypr ~/.config/noctalia ~/.config/kitty
 link "$R/.config/hypr/hyprland.lua"   ~/.config/hypr/hyprland.lua
@@ -31,6 +33,18 @@ for f in qwen4-server ai-console ai-console-session keyhints sleep-now lid-switc
 done
 link "$R/systemd/qwen4.service"  ~/.config/systemd/user/qwen4.service
 link "$R/opencode/opencode.json" ~/.config/opencode/opencode.json
+
+# Terminal: zsh (oh-my-zsh + antigen + powerlevel10k), Neovim/Neovide, vim, htop
+mkdir -p ~/.config/nvim ~/.config/htop
+link_keep "$R/.zshrc"               ~/.zshrc
+link_keep "$R/.vimrc"               ~/.vimrc
+link_keep "$R/init.lua"             ~/.config/nvim/init.lua
+link_keep "$R/initrc.vim"           ~/.config/nvim/initrc.vim
+link_keep "$R/.config/htop/htoprc"  ~/.config/htop/htoprc
+[ -f "$R/.env" ] && link_keep "$R/.env" ~/.zshenv          # variables privadas (no está en Git)
+# Debian/Ubuntu instalan fd como "fdfind"
+command -v fd >/dev/null 2>&1 || { command -v fdfind >/dev/null 2>&1 && link "$(command -v fdfind)" ~/.local/bin/fd; } || true
+
 systemctl --user daemon-reload 2>/dev/null || true
 echo "Enlaces creados. Host detectado: $(cat /etc/hostname)"
 [ -f "$R/.config/hypr/hosts/$(cat /etc/hostname).lua" ] || echo "Aviso: no hay hosts/$(cat /etc/hostname).lua, se usará hosts/default.lua"
