@@ -14,6 +14,7 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
   - `Hyprland --verify-config` → debe decir `config ok` (detecta claves desconocidas y errores de Lua).
   - `noctalia config validate` → `✓ Config is valid`.
   - En una sesión de Hyprland abierta: `hyprctl reload && hyprctl configerrors` (salida vacía = bien).
+- Todo atajo nuevo en `conf/keybinds.lua` debe llevar descripción `"Grupo: texto"` (4º argumento de `bind`) para que salga en la ayuda.
 - No pongas variables de NVIDIA (`GBM_BACKEND`, `__GLX_VENDOR_LIBRARY_NAME`…) en `conf/`: van solo en `hosts/<equipo>.lua`.
 - Nunca subas `.env` (está en `.gitignore`; ver `.env.example`).
 
@@ -23,7 +24,7 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 |---|---|
 | `.config/hypr/hyprland.lua` | Punto de entrada. Lee `/etc/hostname` y carga `hosts/<hostname>.lua` (o `hosts/default.lua`) |
 | `.config/hypr/conf/palette.lua` | Paleta rojo/negro única (`#aa3333`). Los mismos valores están en `kitty/red-dark.conf` y `noctalia/palettes/RedDark.json` |
-| `.config/hypr/conf/settings.lua` | general, decoración, input (teclado `us altgr-intl` + `es`, repetición 40/s tras 300 ms), gestos, xwayland |
+| `.config/hypr/conf/settings.lua` | general, decoración, input (teclado `us altgr-intl` + `es` con Alt+Shift; el portátil lo sobrescribe a solo `us altgr-intl`; repetición 40/s tras 300 ms), gestos, xwayland |
 | `.config/hypr/conf/animations.lua` | Curvas y animaciones |
 | `.config/hypr/conf/keybinds.lua` | Atajos (tabla abajo) |
 | `.config/hypr/conf/rules.lua` | Reglas de ventanas y capas (blur de Noctalia) |
@@ -33,7 +34,7 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 | `.config/hypr/hypridle.conf` | Inactividad (sigue siendo formato hyprlang `.conf`): brillo 4 min, bloqueo 5, pantalla off 5.5, suspender 20 |
 | `.config/noctalia/` | `config.toml` (tema RedDark, barra al ~98 %, telemetría off) y `palettes/RedDark.json` |
 | `.config/kitty/` | kitty: JetBrainsMono Nerd Font Mono, tema rojo |
-| `bin/` | `qwen4-server`, `ai-console`, `ai-console-session` (agente IA) |
+| `bin/` | `qwen4-server`, `ai-console`, `ai-console-session` (agente IA) y `keyhints` (ayuda de atajos: lista los `hl.bind` que llevan `description`; botón ⌨ de la barra y `SUPER+H`) |
 | `systemd/qwen4.service` | Servicio de usuario que ejecuta `qwen4-server` |
 | `opencode/opencode.json` | OpenCode 1.x apuntando a `http://127.0.0.1:8080/v1`, pide permiso para comandos y ediciones |
 | `install/99-hyprland-gpus.rules` | Regla udev del portátil: `/dev/dri/amd-igpu` y `/dev/dri/nvidia-dgpu` |
@@ -58,6 +59,7 @@ sobre `~/.config/noctalia/*.toml`. Si un ajuste del repo "no se aplica", mira ah
 | `SUPER+n` · `+Shift` · `+Ctrl` | ir al escritorio · mover sin seguir · mover y seguir |
 | `SUPER+º` (grave) | scratchpad |
 | `Print` / `SUPER+Shift+S` / `SUPER+Shift+P` | captura completa / región / selector de color |
+| `SUPER+H` | ayuda de atajos (generada desde `keybinds.lua`) |
 | `SUPER+Shift+E` | salir de Hyprland |
 
 ## Rendimiento de la terminal (aplicado en ambos equipos)

@@ -11,6 +11,9 @@ hl.window_rule({ match = { title = "^(Picture-in-Picture|Imagen con imagen)$" },
 -- Consola IA (botón AI): ventana normal en mosaico, sin oscurecer
 hl.window_rule({ match = { class = "^(ai-console)$" }, no_dim = true })
 
+-- Ayuda de atajos (bin/keyhints)
+hl.window_rule({ match = { class = "^(keyhints)$" }, float = true, center = true, size = { 900, 760 }, no_dim = true })
+
 -- No suspender con vídeo a pantalla completa
 hl.window_rule({ match = { fullscreen = true }, idle_inhibit = "fullscreen" })
 

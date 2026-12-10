@@ -5,6 +5,9 @@
 [shell]
 telemetry_enabled = false
 
+[location]
+auto_locate = true   # ubicación automática (tiempo y luz nocturna)
+
 [theme]
 mode = "dark"
 source = "custom"
@@ -14,3 +17,75 @@ pure_black_dark = true
 [bar.default]
 # ~98% del ancho (Noctalia no admite %; margen en px lógicos a cada lado)
 margin_ends = 20
+start  = [ "keyhints", "launcher", "workspaces", "media", "active_window" ]
+center = [ "notifications", "group:hora", "weather" ]
+end = [
+    "tray", "caffeine",
+    "group:sistema",
+    "keyboard_layout", "network", "group:energia",
+    "session",
+]
+# Fuera de la barra (siguen accesibles): centro de control SUPER+S (bluetooth, micrófono, brillo…) y teclas Fn;
+# portapapeles SUPER+V · selector de color SUPER+SHIFT+P · fondos SUPER+W
+
+# CPU, RAM y disco en una sola cápsula (al pasar el ratón se ven todas las métricas)
+[[bar.default.capsule_group]]
+id = "sistema"
+fill = "#2a0808"        # rojo oscuro (antes salía azul)
+members = [ "cpu", "ram", "disk" ]
+enabled = true
+
+[[bar.default.capsule_group]]
+id = "energia"           # sonido + batería
+fill = "#2a0808"
+members = [ "volume", "battery" ]
+enabled = true
+
+[[bar.default.capsule_group]]
+id = "hora"
+fill = "#2a0808"
+members = [ "clock" ]
+enabled = true
+
+# Widgets declarados explícitamente (así "noctalia config validate" comprueba que existen)
+[widget.caffeine]
+type = "caffeine"        # = idle_inhibitor de Waybar
+
+[widget.weather]
+type = "weather"
+show_condition = false   # solo icono y temperatura, sin texto descriptivo
+
+[widget.active_window]
+type = "active_window"   # = hyprland/window
+max_length = 220.0
+
+[widget.keyboard_layout]
+type = "keyboard_layout"
+hide_when_single_layout = true   # se oculta si solo hay una distribución (portátil)
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.disk]
+type = "sysmon"
+stat = "disk_used_pct"
+
+[widget.media]
+type = "media"
+hide_when_no_media = true   # sin reproductor: no mostrar "No se está reproduciendo"
+hide_when_idle = true       # en pausa / parado: ocultar
+max_length = 160.0
+
+# Botón de ayuda de atajos (= custom/hint de la Waybar antigua) -> bin/keyhints
+[widget.keyhints]
+type = "custom_button"
+glyph = "keyboard"
+tooltip = "Atajos de teclado (SUPER+H)"
+
+[widget.keyhints.actions]
+left = "exec $HOME/.local/bin/keyhints"
