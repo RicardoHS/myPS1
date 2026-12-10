@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Suspende el equipo. Si tiene hibernación configurada (portátil: install/laptop-hibernate.sh),
+# usa suspend-then-hibernate: suspende al momento e hiberna tras HibernateDelaySec en batería.
+if [ "$(busctl call org.freedesktop.login1 /org/freedesktop/login1 \
+        org.freedesktop.login1.Manager CanSuspendThenHibernate 2>/dev/null)" = 's "yes"' ]; then
+    exec systemctl suspend-then-hibernate
+fi
+exec systemctl suspend

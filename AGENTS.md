@@ -29,14 +29,16 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 | `.config/hypr/conf/keybinds.lua` | Atajos (tabla abajo) |
 | `.config/hypr/conf/rules.lua` | Reglas de ventanas y capas (blur de Noctalia) |
 | `.config/hypr/conf/autostart.lua` | noctalia, kitty oculto, hypridle, hyprpolkitagent |
-| `.config/hypr/hosts/ric-laptop-slimbook.lua` | Portátil: eDP-2 2560x1600@180 escala 1.25, render en la iGPU AMD |
+| `.config/hypr/hosts/ric-laptop-slimbook.lua` | Portátil: panel interno por descripción (`desc:BOE NE153QDM-NY3`; el nombre eDP-1/eDP-2 cambia entre arranques) 2560x1600@180 escala 1.25, render en la iGPU AMD |
 | `.config/hypr/hosts/ric-desktop.lua` | Sobremesa: DP-1 1440p + HDMI-A-2 vertical, NVIDIA, arranque de Brave/Code/Spotify |
-| `.config/hypr/hypridle.conf` | Inactividad (sigue siendo formato hyprlang `.conf`): brillo 4 min, bloqueo 5, pantalla off 5.5, suspender 20 |
+| `.config/hypr/hypridle.conf` | Inactividad (sigue siendo formato hyprlang `.conf`): brillo 4 min, bloqueo 5, pantalla off 5.5, suspender 20 (`bin/sleep-now`) |
 | `.config/noctalia/` | `config.toml` (tema RedDark, barra al ~98 %, telemetría off) y `palettes/RedDark.json` |
 | `.config/kitty/` | kitty: JetBrainsMono Nerd Font Mono, tema rojo. `geninclude host.py` carga `kitty/hosts/<hostname>.conf` (p. ej. velocidad del touchpad del portátil) |
 | `bin/` | `qwen4-server`, `ai-console`, `ai-console-session` (agente IA) y `keyhints` (ayuda de atajos: lista los `hl.bind` que llevan `description`; botón ⌨ de la barra y `SUPER+H`) |
 | `systemd/qwen4.service` | Servicio de usuario que ejecuta `qwen4-server` |
 | `opencode/opencode.json` | OpenCode 1.x apuntando a `http://127.0.0.1:8080/v1`, pide permiso para comandos y ediciones |
+| `bin/sleep-now`, `bin/lid-switch`, `bin/lid-inhibit` | Suspender (o suspend-then-hibernate si el equipo lo admite) y tapa del portátil estilo Mac: al cerrar apaga la pantalla y suspende si sigue cerrada 10 s; con monitor externo + cargador solo desactiva la interna. `lid-inhibit` bloquea a logind mientras Hyprland vive |
+| `install/laptop-system.sh` + `install/hibernate/` | **Solo portátil, con sudo:** reinicio de `slimbook-service` al despertar (si no, el botón de perfil de consumo deja de ir tras suspender) y `/swapfile` 34G (swappiness=1: solo para hibernar), resume en initramfs/GRUB, logind (tapa → suspend-then-hibernate) y hibernar tras 3 h suspendido en batería |
 | `install/99-hyprland-gpus.rules` | Regla udev del portátil: `/dev/dri/amd-igpu` y `/dev/dri/nvidia-dgpu` |
 | `link_hyprland_lua.sh` | Crea todos los enlaces en `~/.config` y `~/.local/bin` |
 

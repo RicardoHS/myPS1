@@ -26,7 +26,7 @@ link "$R/wallpaper.jpg" ~/wallpaper.jpg
 
 # Agente IA local (OpenCode + Qwen4 con llama.cpp)
 mkdir -p ~/.local/bin ~/.config/systemd/user ~/.config/opencode
-for f in qwen4-server ai-console ai-console-session keyhints; do
+for f in qwen4-server ai-console ai-console-session keyhints sleep-now lid-switch lid-inhibit; do
     link "$R/bin/$f" ~/.local/bin/$f
 done
 link "$R/systemd/qwen4.service"  ~/.config/systemd/user/qwen4.service

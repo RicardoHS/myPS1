@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Tapa del portátil, llamado por Hyprland (hosts/ric-laptop-slimbook.lua): lid-switch close|open
+# Mientras Hyprland vive, bin/lid-inhibit bloquea la acción de logind y la tapa se gestiona aquí, como en un Mac:
+#   - cerrar: se apaga la pantalla; si sigue cerrada LID_DELAY segundos, suspende (sleep-now).
+#     Abrir antes cancela la suspensión.
+#   - con monitor externo + cargador: solo se desactiva la pantalla interna y se sigue trabajando.
+DELAY=${LID_DELAY:-10}
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/lid-switch.pid"
+AC=/sys/class/power_supply/AC0/online
+
+lid_closed() { grep -qs closed /proc/acpi/button/lid/*/state; }
+# La interna es eDP-1 o eDP-2 según el arranque
+internal()   { hyprctl monitors all -j | jq -r '[.[] | select(.name | startswith("eDP"))][0].name // empty'; }
+externos()   { hyprctl monitors -j | jq '[.[] | select(.name | startswith("eDP") | not)] | length'; }
+cancel()     { [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null; rm -f "$PIDFILE"; }
+
+case "$1" in
+    close)
+        cancel
+        if [ "$(externos)" -gt 0 ] && [ "$(cat "$AC" 2>/dev/null)" = 1 ]; then
+            hyprctl eval "hl.monitor({ output = \"$(internal)\", disabled = true })"
+            exit 0
+        fi
+        hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' >/dev/null
+        ( sleep "$DELAY"; rm -f "$PIDFILE"; lid_closed && exec "$HOME/.local/bin/sleep-now" ) &
+        echo $! > "$PIDFILE"
+        disown
+        ;;
+    open)
+        cancel
+        hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null
+        # Si la interna estaba desactivada (monitor externo), recargar vuelve a aplicar su regla
+        [ -n "$(hyprctl monitors -j | jq -r '.[] | select(.name | startswith("eDP")) | .name')" ] || hyprctl reload
+        ;;
+    *) echo "uso: $0 close|open" >&2; exit 2 ;;
+esac

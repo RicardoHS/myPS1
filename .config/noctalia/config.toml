@@ -36,9 +36,9 @@ members = [ "cpu", "ram", "disk" ]
 enabled = true
 
 [[bar.default.capsule_group]]
-id = "energia"           # sonido + batería
+id = "energia"           # perfil de consumo + sonido + batería
 fill = "#2a0808"
-members = [ "volume", "battery" ]
+members = [ "power_profile", "volume", "battery" ]
 enabled = true
 
 [[bar.default.capsule_group]]
