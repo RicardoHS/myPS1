@@ -24,6 +24,7 @@ require("conf.settings")
 require("conf.animations")
 require("conf.keybinds")
 require("conf.rules")
+require("conf.focus")
 require("conf.autostart")
 
 -- Configuración específica del equipo (si no existe, usa hosts/default.lua)

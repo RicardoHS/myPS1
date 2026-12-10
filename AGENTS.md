@@ -28,6 +28,7 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 | `.config/hypr/conf/animations.lua` | Curvas y animaciones |
 | `.config/hypr/conf/keybinds.lua` | Atajos (tabla abajo) |
 | `.config/hypr/conf/rules.lua` | Reglas de ventanas y capas (blur de Noctalia) |
+| `.config/hypr/conf/focus.lua` | Tras el gesto de cambiar de escritorio, devuelve el foco a la última ventana usada (Hyprland 0.57 se lo da a la que está bajo el cursor). Al cancelar el gesto no se puede corregir: el `refocus()` es indistinguible de un clic |
 | `.config/hypr/conf/autostart.lua` | noctalia, kitty oculto, hypridle, hyprpolkitagent |
 | `.config/hypr/hosts/ric-laptop-slimbook.lua` | Portátil: panel interno por descripción (`desc:BOE NE153QDM-NY3`; el nombre eDP-1/eDP-2 cambia entre arranques) 2560x1600@180 escala 1.25, render en la iGPU AMD |
 | `.config/hypr/hosts/ric-desktop.lua` | Sobremesa: DP-1 1440p + HDMI-A-2 vertical, NVIDIA, arranque de Brave/Code/Spotify |
