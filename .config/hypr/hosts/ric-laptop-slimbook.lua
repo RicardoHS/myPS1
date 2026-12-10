@@ -26,10 +26,9 @@ hl.config({ input = { touchpad = { scroll_factor = 0.4 } } })
 hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("$HOME/.local/bin/lid-switch close"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("$HOME/.local/bin/lid-switch open"),  { locked = true })
 
--- Programas que en GNOME arrancan por XDG autostart (Hyprland no lo ejecuta; se eligen a mano para no
--- arrancar los ajustes de GNOME/Ubuntu): indicador de Slimbook (bandeja + avisos del botón de consumo) y 1Password
+-- Programas que en GNOME arrancan por XDG autostart (Hyprland no lo ejecuta; se eligen a mano).
+-- El indicador de Slimbook no: el perfil de consumo ya se ve en la barra de Noctalia.
 hl.on("hyprland.start", function()
     hl.exec_cmd("$HOME/.local/bin/lid-inhibit")
-    hl.exec_cmd("slimbookindicator")
     hl.exec_cmd("/opt/1Password/1password --silent")
 end)
