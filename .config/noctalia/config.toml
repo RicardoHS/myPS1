@@ -1,0 +1,16 @@
+# Noctalia v5 · myPS1
+# Los cambios hechos desde la GUI van a ~/.local/state/noctalia/settings.toml
+# (tienen prioridad sobre este fichero). Validar con: noctalia config validate
+
+[shell]
+telemetry_enabled = false
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "RedDark"
+pure_black_dark = true
+
+[bar.default]
+# ~98% del ancho (Noctalia no admite %; margen en px lógicos a cada lado)
+margin_ends = 20

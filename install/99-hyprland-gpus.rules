@@ -1,0 +1,6 @@
+# Enlaces estables para las GPUs del Slimbook (los nombres cardN cambian entre arranques).
+# Instalar:  sudo cp install/99-hyprland-gpus.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# AMD Radeon 890M (iGPU) -> /dev/dri/amd-igpu
+KERNEL=="card*", KERNELS=="0000:66:00.0", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/amd-igpu"
+# NVIDIA RTX 5070 Laptop (dGPU) -> /dev/dri/nvidia-dgpu
+KERNEL=="card*", KERNELS=="0000:65:00.0", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/nvidia-dgpu"

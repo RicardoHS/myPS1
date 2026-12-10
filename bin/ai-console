@@ -1,0 +1,15 @@
+#!/bin/bash
+# Botón AI / SUPER+A: abre la consola OpenCode + Qwen4, o la trae al frente si ya está abierta.
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/ai-console.pid"
+if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+        hyprctl dispatch 'hl.dsp.focus({ window = "class:^(ai-console)$" })' >/dev/null && exit 0
+    fi
+    notify-send -i utilities-terminal "Consola IA" "Ya está abierta (no se pudo traer al frente)"
+    exit 0
+fi
+if command -v kitty >/dev/null; then
+    exec kitty -1 --class ai-console --title "OpenCode · Qwen4" "$HOME/.local/bin/ai-console-session"
+else
+    exec alacritty --class ai-console -T "OpenCode · Qwen4" -e "$HOME/.local/bin/ai-console-session"
+fi
