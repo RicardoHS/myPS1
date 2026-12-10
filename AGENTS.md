@@ -1,14 +1,16 @@
 # myPS1 — instrucciones para agentes (y para mí)
 
-Dotfiles de Linux de Ricardo. La rama `hyprland-lua` contiene el escritorio actual:
+Dotfiles de Linux de Ricardo. El escritorio actual (en `master`, fusionado desde `hyprland-lua` el 11/12/2026):
 **Hyprland ≥ 0.57 (configuración en Lua) + Noctalia v5 (shell) + kitty**, con un perfil por equipo,
 y un **agente de IA local** (OpenCode + Qwen4-35B-A3B servido con llama.cpp).
-La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre JaKooLit, Waybar, Rofi, Swaync…).
+La configuración antigua (Hyprland 0.53 `.conf` sobre JaKooLit, Waybar, Rofi, Swaync…, enlazada por
+`create_symlinks.sh`) sigue en el repo hasta migrar el sobremesa. Terminal: `.zshrc`, `init.lua`/`initrc.vim` (Neovim),
+`.vimrc`, `.config/htop/`.
 
 ## Reglas para el agente
 
 - Habla en español con el usuario.
-- **No hagas commit, push ni merge sin que el usuario lo pida.** Trabaja en `hyprland-lua` salvo que te digan otra cosa.
+- **No hagas commit, push ni merge sin que el usuario lo pida.** Trabaja en `master` salvo que te digan otra cosa.
 - Todo lo que necesite `sudo` o sea interactivo (contraseñas, `gh auth login`, navegador): dale el comando al usuario para que lo ejecute él.
 - Tras cualquier cambio de configuración, valida siempre:
   - `Hyprland --verify-config` → debe decir `config ok` (detecta claves desconocidas y errores de Lua).
@@ -121,7 +123,7 @@ Estado de partida: Hyprland 0.53.3 compilado desde fuente, dotfiles de JaKooLit 
 4. **Retirar JaKooLit:** mueve el `~/.config/hypr` actual a `~/.config/hypr.jakoolit-bak` (y waybar, rofi,
    swaync, wlogout si ya no se usan) antes de enlazar, para que no quede ningún `hyprland.conf` mezclado.
    El cambio a la nueva config es solo por ficheros: GNOME/SDDM no se tocan.
-5. **Enlazar:** `git switch hyprland-lua && ./link_hyprland_lua.sh`.
+5. **Enlazar:** `git switch master && git pull && ./link_hyprland_lua.sh`.
 6. **Fuente:** JetBrainsMono Nerd Font en `~/.local/share/fonts` (release `JetBrainsMono.tar.xz` de
    ryanoasis/nerd-fonts) y `fc-cache -f`.
 7. **PATH:** `~/.local/bin` debe estar en el PATH de la sesión (SDDM no lee `.profile`; ver README: `~/.zshenv`).

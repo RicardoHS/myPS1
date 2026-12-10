@@ -27,14 +27,14 @@ Add to your home
 
 [![Sample text](https://img.youtube.com/vi/avr_sCFKthw/0.jpg)](https://www.youtube.com/watch?time_continue=23&v=avr_sCFKthw)
 
-# Hyprland 0.57+ (Lua) + Noctalia — rama `hyprland-lua`
+# Hyprland 0.57+ (Lua) + Noctalia
 
 Configuración nueva, autónoma (sin JaKooLit), con perfil por equipo (`.config/hypr/hosts/<hostname>.lua`),
 shell Noctalia con tema rojo/negro y agente de IA local (OpenCode + Qwen4 con llama.cpp).
 Instalación, estructura, atajos y cómo preparar cada equipo: ver [AGENTS.md](AGENTS.md).
 
 ```bash
-git switch hyprland-lua && ./link_hyprland_lua.sh
+./link_hyprland_lua.sh
 Hyprland --verify-config && noctalia config validate
 ```
 
