@@ -87,7 +87,8 @@ Si es inválida, Noctalia usa su paleta por defecto sin error visible: comprueba
 
 ## Terminal en un equipo nuevo (zsh + Neovim)
 
-1. **Paquetes (sudo):** `apt install zsh neovim fzf fd-find build-essential tree-sitter-cli unzip python3-venv`
+1. **Paquetes (sudo):** `apt install zsh neovim fzf fd-find build-essential tree-sitter-cli unzip python3-venv nodejs npm`
+   (Node por apt y no por nvm: así lo ven Mason y Neovide lanzado desde el escritorio)
    y `chsh -s /usr/bin/zsh` (en Ubuntu 26.04 `chsh` da un *segfault* tras pedir la contraseña, pero el cambio se
    aplica: compruébalo con `getent passwd $USER`). Rige desde el siguiente inicio de sesión.
 2. **zsh:** `git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh ~/.oh-my-zsh`, `antigen.zsh` en `~/`
@@ -98,7 +99,8 @@ Si es inválida, Noctalia usa su paleta por defecto sin error visible: comprueba
    `~/.local/opt/nvim-<versión>` con enlace `~/.local/bin/nvim`. Neovide: binario del release en `~/.local/bin/neovide`
    + `~/.local/share/applications/neovide.desktop`.
 4. **Plugins:** `nvim --headless "+Lazy! sync" +qa`; servidores: `nvim --headless -c "MasonInstall clangd rust-analyzer
-   lua-language-server ruff" -c qa`; los analizadores de treesitter se compilan al abrir Neovim (necesitan
+   lua-language-server ruff ty typescript-language-server svelte-language-server" -c qa` (ty: tipos de Python, de Astral;
+   sus diagnósticos son *pull*, aparecen al editar); los analizadores de treesitter se compilan al abrir Neovim (necesitan
    `tree-sitter-cli` y un compilador de C).
 5. `link_hyprland_lua.sh` enlaza `fd` → `fdfind` en `~/.local/bin` si hace falta.
 

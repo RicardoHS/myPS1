@@ -103,8 +103,10 @@ require("mason-lspconfig").setup({
     "clangd",        -- C/C++
     "rust_analyzer", -- Rust
     "lua_ls",        -- Lua
-    "ruff",          -- Python
-    -- ts_ls and svelte need npm: install node first, then add them back here
+    "ruff",          -- Python (lint + format)
+    "ty",            -- Python (types; Astral, from the uv/ruff authors)
+    "ts_ls",         -- TypeScript/JavaScript (needs node + npm)
+    "svelte",        -- Svelte (needs node + npm)
   }
 })
 require('cmp').setup {
@@ -120,6 +122,10 @@ vim.lsp.config('ruff', {
   cmd_env = { RUFF_TRACE = "messages" }
 })
 
+vim.lsp.config('ty', {
+  capabilities = capabilities,
+})
+
 vim.lsp.config('clangd', {
   capabilities = capabilities,
 })
@@ -128,9 +134,7 @@ vim.lsp.config('ts_ls', {
   autostart = true,
   capabilities = capabilities,
   filetypes = { "javascript", "javascriptreact", "javascript.jsx", "typescript", "typescriptreact", "typescript.tsx" },
-  root_dir = function(fname)
-    return vim.fs.root(fname, { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' })
-  end,
+  root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
 })
 
 vim.lsp.config('svelte', {
@@ -138,7 +142,7 @@ vim.lsp.config('svelte', {
 })
 
 -- Enable all LSP servers
-vim.lsp.enable({ 'ruff', 'clangd', 'rust_analyzer', 'lua_ls', 'ts_ls', 'svelte' })
+vim.lsp.enable({ 'ruff', 'ty', 'clangd', 'rust_analyzer', 'lua_ls', 'ts_ls', 'svelte' })
 
 -- Format with LSP
 vim.keymap.set('n', '<leader>f', function()
