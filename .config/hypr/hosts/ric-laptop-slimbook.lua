@@ -15,3 +15,6 @@ end
 
 -- Teclado: solo US internacional (AltGr) en el portátil; el perfil común trae us,es
 hl.config({ input = { kb_layout = "us", kb_variant = "altgr-intl", kb_options = "" } })
+
+-- Touchpad: desplazamiento más suave, al estilo Mac (por defecto 1.0); kitty lo compensa en kitty/hosts/
+hl.config({ input = { touchpad = { scroll_factor = 0.4 } } })

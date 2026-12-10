@@ -19,6 +19,8 @@ link "$R/.config/noctalia/palettes"    ~/.config/noctalia/palettes
 
 link "$R/.config/kitty/kitty.conf"    ~/.config/kitty/kitty.conf
 link "$R/.config/kitty/red-dark.conf" ~/.config/kitty/red-dark.conf
+link "$R/.config/kitty/host.py"       ~/.config/kitty/host.py
+link "$R/.config/kitty/hosts"         ~/.config/kitty/hosts
 
 link "$R/wallpaper.jpg" ~/wallpaper.jpg
 

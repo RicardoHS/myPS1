@@ -33,7 +33,7 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 | `.config/hypr/hosts/ric-desktop.lua` | Sobremesa: DP-1 1440p + HDMI-A-2 vertical, NVIDIA, arranque de Brave/Code/Spotify |
 | `.config/hypr/hypridle.conf` | Inactividad (sigue siendo formato hyprlang `.conf`): brillo 4 min, bloqueo 5, pantalla off 5.5, suspender 20 |
 | `.config/noctalia/` | `config.toml` (tema RedDark, barra al ~98 %, telemetría off) y `palettes/RedDark.json` |
-| `.config/kitty/` | kitty: JetBrainsMono Nerd Font Mono, tema rojo |
+| `.config/kitty/` | kitty: JetBrainsMono Nerd Font Mono, tema rojo. `geninclude host.py` carga `kitty/hosts/<hostname>.conf` (p. ej. velocidad del touchpad del portátil) |
 | `bin/` | `qwen4-server`, `ai-console`, `ai-console-session` (agente IA) y `keyhints` (ayuda de atajos: lista los `hl.bind` que llevan `description`; botón ⌨ de la barra y `SUPER+H`) |
 | `systemd/qwen4.service` | Servicio de usuario que ejecuta `qwen4-server` |
 | `opencode/opencode.json` | OpenCode 1.x apuntando a `http://127.0.0.1:8080/v1`, pide permiso para comandos y ediciones |
@@ -43,6 +43,12 @@ La rama `master` conserva la configuración antigua (Hyprland 0.53 `.conf` sobre
 Ojo: Noctalia guarda lo que se cambia desde su GUI en `~/.local/state/noctalia/settings.toml`, y eso **tiene prioridad**
 sobre `~/.config/noctalia/*.toml`. Si un ajuste del repo "no se aplica", mira ahí (pasó con el tema y la telemetría).
 `noctalia config export full` muestra la configuración efectiva.
+
+Paleta de Noctalia (5.7): formato **v2** — `"version": 2`, claves snake_case (`primary`, `on_primary`, `surface`,
+`surface_container`, `outline_variant`, `hover`…, 16 roles) y el bloque `terminal` **dentro** de `dark`.
+Si es inválida, Noctalia usa su paleta por defecto sin error visible: comprueba
+`grep -i palette ~/.cache/noctalia/noctalia.log` ("custom palette ... not found or invalid"). Referencia de formato:
+`~/.local/state/noctalia/community-palettes/*.json`.
 
 ## Atajos principales
 
