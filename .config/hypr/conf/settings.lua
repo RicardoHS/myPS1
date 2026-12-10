@@ -30,7 +30,7 @@ hl.config({
         repeat_rate = 40,     -- pulsaciones/s al mantener una tecla (por defecto 25)
         repeat_delay = 300,   -- ms antes de empezar a repetir (por defecto 600)
         touchpad = {
-            natural_scroll = true,
+            natural_scroll = false,   -- dos dedos hacia abajo = el contenido baja (no "natural")
             tap_to_click = true,
             disable_while_typing = true,
         },
