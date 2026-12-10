@@ -95,6 +95,7 @@ require("lazy").setup({
       }
   },
   install = { colorscheme = { "habamax" } },
+  rocks = { enabled = false },  -- no plugin needs luarocks
   checker = { enabled = true },
 })
 require("mason").setup()
@@ -133,7 +134,7 @@ vim.lsp.config('clangd', {
 vim.lsp.config('ts_ls', {
   autostart = true,
   capabilities = capabilities,
-  filetypes = { "javascript", "javascriptreact", "javascript.jsx", "typescript", "typescriptreact", "typescript.tsx" },
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
 })
 

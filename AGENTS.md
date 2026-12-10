@@ -96,7 +96,9 @@ Si es inválida, Noctalia usa su paleta por defecto sin error visible: comprueba
    sobremesa (no está en el repo). El primer `zsh -i` descarga los plugins y powerlevel10k. Arranque ≈ 120 ms.
 3. **Neovim ≥ 0.12:** la rama `main` de nvim-treesitter lo exige (con 0.11 falla con `attempt to index field 'list'`).
    Ubuntu 26.04 trae 0.11: se usa el tar oficial de GitHub (verificar el sha256 del release) en
-   `~/.local/opt/nvim-<versión>` con enlace `~/.local/bin/nvim`. Neovide: binario del release en `~/.local/bin/neovide`
+   `~/.local/opt/nvim-<versión>` con enlace `~/.local/bin/nvim`. nvim-treesitter pide además `tree-sitter` ≥ 0.26.1 (Ubuntu
+   trae 0.25.9): binario `tree-sitter-linux-x64.gz` del release de GitHub en `~/.local/bin/tree-sitter`.
+   `ripgrep` (apt) hace falta para buscar en el proyecto con fzf-lua. `:checkhealth` debe quedar sin ❌. Neovide: binario del release en `~/.local/bin/neovide`
    + `~/.local/share/applications/neovide.desktop`.
 4. **Plugins:** `nvim --headless "+Lazy! sync" +qa`; servidores: `nvim --headless -c "MasonInstall clangd rust-analyzer
    lua-language-server ruff ty typescript-language-server svelte-language-server" -c qa` (ty: tipos de Python, de Astral;
