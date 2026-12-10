@@ -1,0 +1,14 @@
+# /etc/systemd/system/slimbook-service-resume.service
+# slimbook-service pierde el teclado al volver de suspensión (el i8042 se reinicia y su hilo muere con
+# "OSError: No such device"), y deja de funcionar el botón de perfil de consumo. Se reinicia al despertar.
+[Unit]
+Description=Reiniciar slimbook-service tras suspender/hibernar
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/systemctl restart slimbook-service.service
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

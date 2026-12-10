@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Bloquea la acción de logind sobre la tapa mientras Hyprland siga vivo (la gestiona bin/lid-switch con espera).
+# Si Hyprland se cierra o se cae, el bucle termina, el bloqueo se libera y logind vuelve a suspender al cerrar.
+exec systemd-inhibit --what=handle-lid-switch --who=Hyprland --mode=block \
+    --why="La tapa la gestiona lid-switch (espera antes de suspender)" \
+    sh -c 'while hyprctl version >/dev/null 2>&1; do sleep 20; done'

@@ -1,0 +1,31 @@
+#!/bin/bash
+# Muestra los atajos de Hyprland que tienen descripción (hl.bind(..., { description = "..." })).
+# Se abre en una ventana flotante de kitty (clase "keyhints"); se cierra con q o Esc.
+if [ "$1" != "--show" ]; then
+    exec kitty -1 --class keyhints --title "Atajos de teclado" "$0" --show
+fi
+hyprctl binds -j | python3 -I -c '
+import json, sys
+MODS = [(64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT")]
+NAMES = {"RETURN": "Enter", "SPACE": "Espacio", "BackSpace": "Retroceso", "grave": "º", "TAB": "Tab",
+         "comma": ",", "mouse:272": "clic izq.", "mouse:273": "clic der.", "mouse_down": "rueda ↓",
+         "mouse_up": "rueda ↑", "left": "←", "right": "→", "up": "↑", "down": "↓",
+         "XF86TouchpadOff": "botón AI"}
+rows = []
+for b in json.load(sys.stdin):
+    d = b.get("description") or ""
+    if not d:
+        continue
+    keys = [n for m, n in MODS if b["modmask"] & m] + [NAMES.get(b["key"], b["key"])]
+    if b["key"] == "XF86TouchpadOff":   # el botón AI envía SUPER+SHIFT+XF86TouchpadOff
+        keys = ["Botón AI"]
+    rows.append((d.split(":", 1)[0] if ":" in d else "", " + ".join(keys), d.split(":", 1)[-1].strip()))
+group = None
+R, B, N = "\033[38;2;204;68;68m", "\033[1m", "\033[0m"
+print(f"\n  {B}{R}ATAJOS DE TECLADO{N}   (q para cerrar)\n")
+for g, k, d in rows:
+    if g != group:
+        group = g
+        print(f"\n  {R}{B}{g}{N}")
+    print(f"    {B}{k:<28}{N} {d}")
+' | less -R --prompt="q para cerrar"

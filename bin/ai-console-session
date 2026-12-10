@@ -1,0 +1,31 @@
+#!/bin/bash
+# Se ejecuta dentro de la terminal de la consola IA.
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/ai-console.pid"
+echo $$ > "$PIDFILE"
+started=false
+cleanup() {
+    $started && systemctl --user stop qwen4.service
+    rm -f "$PIDFILE"
+}
+trap cleanup EXIT
+trap 'exit 0' HUP INT TERM
+
+if ! systemctl --user is-active --quiet qwen4.service; then
+    # Liberar la VRAM si Ollama tiene algún modelo cargado
+    if command -v ollama >/dev/null; then
+        ollama ps 2>/dev/null | awk 'NR>1 {print $1}' | xargs -r -n1 ollama stop
+    fi
+    systemctl --user start qwen4.service && started=true
+fi
+
+printf "Cargando Qwen4"
+until curl -sf http://127.0.0.1:8080/health >/dev/null; do
+    if ! systemctl --user is-active --quiet qwen4.service; then
+        echo; echo "El servidor no arrancó. Mira: journalctl --user -u qwen4 -n 50"
+        read -r -p "Pulsa Enter para cerrar"; exit 1
+    fi
+    printf "."; sleep 1
+done
+echo
+cd "$HOME"
+"$HOME/.local/bin/opencode"

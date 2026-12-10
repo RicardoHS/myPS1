@@ -1,0 +1,28 @@
+#!/bin/bash
+# Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) con llama.cpp · API OpenAI en http://127.0.0.1:8080/v1 (alias "qwen4")
+# Los parámetros de memoria dependen de la GPU de cada equipo: ajústalos en el bloque "case".
+MODEL_DIR="$HOME/models/Qwen4-35B-A3B"
+MODEL="Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+
+case "$(cat /etc/hostname)" in
+    ric-laptop-slimbook)
+        # RTX 5070 Laptop 8 GB + 32 GB RAM: expertos MoE en CPU con 3 GB de caché en GPU (~27 tok/s)
+        MEM=(-cmoe --moe-cache-mib 3000 -c 32768)
+        THREADS=10
+        ;;
+    *)
+        # Por defecto, conservador (8 GB VRAM). En equipos con más VRAM: subir --moe-cache-mib
+        # o cambiar -cmoe por --n-cpu-moe N (menos capas de expertos en CPU).
+        MEM=(-cmoe --moe-cache-mib 3000 -c 32768)
+        THREADS=$(( $(nproc) / 2 ))
+        ;;
+esac
+
+cd "$MODEL_DIR" || exit 1
+exec "$HOME/llama.cpp/build/bin/llama-server" \
+  -m "$MODEL" \
+  --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  -ngl 99 "${MEM[@]}" -fa on \
+  --spec-type draft-mtp --spec-draft-n-max 2 \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  --alias qwen4 --host 127.0.0.1 --port 8080 -t "$THREADS" "$@"
