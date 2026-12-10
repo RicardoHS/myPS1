@@ -40,16 +40,12 @@ require("lazy").setup({
   spec = {
       -- add your plugins here
       { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
-      {'jremmen/vim-ripgrep'},
-      {'ludovicchabant/vim-gutentags'},
-
       {"williamboman/mason.nvim"},
       {"williamboman/mason-lspconfig.nvim"},
       {"neovim/nvim-lspconfig"},  -- provides lsp/ configs for vim.lsp.config()
       {'hrsh7th/nvim-cmp'},
       {'hrsh7th/cmp-nvim-lsp'},
       {'sindrets/diffview.nvim'},
-      { "junegunn/fzf", build = "./install --bin" },
       {  'nvim-lualine/lualine.nvim',
          dependencies = { 'nvim-tree/nvim-web-devicons' }
       },
@@ -58,6 +54,7 @@ require("lazy").setup({
           require('smoothcursor').setup()
         end
       },
+      -- uses the fzf binary from Homebrew (brew install fzf)
       {"ibhagwan/fzf-lua",
         dependencies = { "nvim-tree/nvim-web-devicons" },
         config = function()
@@ -65,58 +62,16 @@ require("lazy").setup({
         end
       },
       {
-        "HakonHarnes/img-clip.nvim",
-        event = "VeryLazy",
-        opts = {},
-        keys = {
-          { "<leader>p", "<cmd>PasteImage<cr>", desc = "Paste image from system clipboard" },
-        },
-      },
-      {
-        "yetone/avante.nvim",
-        event = "VeryLazy",
-        lazy = false,
-        version = false,
-        opts = {},
-        build = "make",
-        dependencies = {
-          "stevearc/dressing.nvim",
-          "nvim-lua/plenary.nvim",
-          "MunifTanjim/nui.nvim",
-          "nvim-tree/nvim-web-devicons",
-          {
-            "HakonHarnes/img-clip.nvim",
-            event = "VeryLazy",
-            opts = {
-              default = {
-                embed_image_as_base64 = false,
-                prompt_for_file_name = false,
-                drag_and_drop = {
-                  insert_mode = true,
-                },
-                use_absolute_path = true,
-              },
-            },
-          },
-          {
-            'MeanderingProgrammer/render-markdown.nvim',
-            opts = {
-              file_types = { "markdown", "Avante" },
-            },
-            ft = { "markdown", "Avante" },
-          },
-        },
-      },
-      {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
+        -- main branch only manages parsers (needs `brew install tree-sitter-cli`);
+        -- highlighting is started natively via vim.treesitter.start below
         config = function()
-          -- nvim-treesitter v1+ API: only manages parsers
-          -- highlighting, folding etc. are handled natively by nvim 0.11
-          require('nvim-treesitter').setup({
-            ensure_installed = { "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline", "python", "rust" },
-            auto_install = true,
-            ignore_install = { "javascript" },
+          require('nvim-treesitter').install({
+            "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline",
+            "python", "rust", "typescript", "tsx", "javascript", "svelte",
           })
 
           -- disable treesitter highlighting for large files
@@ -136,9 +91,6 @@ require("lazy").setup({
               end
             end,
           })
-
-          -- incremental selection (built into nvim-treesitter v1)
-          vim.keymap.set('n', 'gnn', function() vim.treesitter.node_range() end, { desc = 'Init treesitter selection' })
         end
       }
   },
@@ -151,8 +103,8 @@ require("mason-lspconfig").setup({
     "clangd",        -- C/C++
     "rust_analyzer", -- Rust
     "lua_ls",        -- Lua
-    "ts_ls",         -- TypeScript
-    "svelte",
+    "ruff",          -- Python
+    -- ts_ls and svelte need npm: install node first, then add them back here
   }
 })
 require('cmp').setup {

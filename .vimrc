@@ -11,8 +11,6 @@ filetype plugin indent on
 
 colorscheme evening 
 
-"Manually install universal-ctags -> https://github.com/universal-ctags/ctags
-
 "install vim.plug, place it before plug#begin()
 "let data_dir = has('nvim') ? stdpath('data') . '/site' : '~/.vim'
 "if empty(glob(data_dir . '/autoload/plug.vim'))
@@ -57,7 +55,5 @@ nnoremap <silent> <C-,> :DiffviewOpen <CR>
 nnoremap <silent> <C-.> :DiffviewFileHistory <CR>
 nnoremap <silent> <C-/> :DiffviewClose <CR>
 
-"gutentags configuration
-set statusline+=%{gutentags#statusline()}
 set wildignore=translations/*,*.lock,build/*,.vscode/*,.mypy_cache/*,_site,*/__pycache__/,.venv/*,*/target/*,*/.vim$,\~$,*/.log,*/.cls,*/.aux,*/.bbl,*/.blg,*/.fls,*/.fdb*/,*/.toc,*/.out,*/.glo,*/.log,*/.ist,*/.fdb_latexmk
 
