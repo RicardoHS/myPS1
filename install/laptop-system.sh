@@ -21,6 +21,10 @@ swapon --show=NAME --noheadings | grep -qx "$SWAP" || swapon "$SWAP"
 
 install -m 644 "$D/99-swappiness.conf" /etc/sysctl.d/99-swappiness.conf
 sysctl -q -p /etc/sysctl.d/99-swappiness.conf
+install -m 644 "$D/98-quiet-console.conf" /etc/sysctl.d/98-quiet-console.conf
+install -d -m 755 /etc/polkit-1/rules.d
+install -m 644 "$D/40-allow-hibernate.rules" /etc/polkit-1/rules.d/40-allow-hibernate.rules  # Ubuntu la bloquea por polkit
+sysctl -q -p /etc/sysctl.d/98-quiet-console.conf
 
 UUID=$(findmnt -no UUID -T "$SWAP")
 OFFSET=$(filefrag -v "$SWAP" | awk '$1=="0:" { sub(/\.\.$/, "", $4); print $4; exit }')

@@ -1,0 +1,12 @@
+// Ubuntu desactiva la hibernación con polkit (/usr/share/polkit-1/rules.d/com.ubuntu.desktop.rules devuelve NO),
+// y entonces logind responde CanHibernate/CanSuspendThenHibernate = "no" y sleep-now solo suspende.
+// Este fichero va antes por orden alfabético y la permite al usuario de la sesión local activa.
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.login1.hibernate" ||
+         action.id == "org.freedesktop.login1.hibernate-multiple-sessions" ||
+         action.id == "org.freedesktop.login1.handle-hibernate-key" ||
+         action.id == "org.freedesktop.upower.hibernate") &&
+        subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});
