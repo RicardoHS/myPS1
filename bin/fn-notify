@@ -1,0 +1,13 @@
+#!/bin/sh
+# Aviso del botón de la cámara del Slimbook Creative: el firmware conecta/desconecta la webcam USB y envía el código
+# e078 (-> KEY_CAMERA por install/keys/90-slimbook-keys.hwdb). El botón del candado (bloqueo de Super) envía el mismo
+# código, así que solo se avisa si la webcam cambia. El resto de teclas: bin/slimbook-notify.
+cam() { ls /dev 2>/dev/null | grep -m1 '^video'; }
+had=$(cam); i=0
+while [ $i -lt 8 ]; do
+    sleep 0.5; i=$((i+1)); now=$(cam)
+    [ "$now" = "$had" ] && continue
+    if [ -n "$now" ]; then notify-send -a Slimbook -i camera-web "Cámara activada"
+    else notify-send -a Slimbook -i camera-disabled "Cámara desactivada"; fi
+    exit 0
+done

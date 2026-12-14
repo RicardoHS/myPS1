@@ -1,0 +1,11 @@
+#!/bin/sh
+# Apaga o enciende la pantalla interna (eDP) sin bloquear ni suspender; un monitor externo no se toca.
+# Botón "proyectar" del Slimbook (envía Super+P).
+hyprctl monitors all -j | python3 -Ic '
+import json, subprocess, sys
+for m in json.load(sys.stdin):
+    if m["name"].startswith("eDP"):
+        act = "disable" if m["dpmsStatus"] else "enable"
+        subprocess.run(["hyprctl", "dispatch", "hl.dsp.dpms({ action = \"%s\", monitor = \"%s\" })" % (act, m["name"])],
+                       stdout=subprocess.DEVNULL)
+        break'

@@ -1,0 +1,102 @@
+#!/usr/bin/python3 -I
+"""Avisos de las teclas especiales del Slimbook (sustituye al icono slimbookindicator, que los mostraba).
+
+- slimbook-service publica por ZMQ el estado real de: bloqueo de la tecla Super, touchpad y perfil de energía.
+- /dev/rfkill avisa de los cambios de wifi, bluetooth y modo avión, los cambie quien los cambie.
+La cámara va aparte (bin/fn-notify). Lo arranca Hyprland; duerme hasta que hay un evento y sale con la sesión.
+"""
+import fcntl, os, struct, subprocess, time
+import zmq
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+HYPR = f"{RUN}/hypr/{os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')}/.socket.sock"
+EVENTS = {  # códigos de /usr/share/slimbook/common.py
+    0x0004: ("super", "input-keyboard", "Tecla Super bloqueada", "Los atajos con SUPER no funcionan hasta pulsar otra vez el candado"),
+    0x0005: ("super", "input-keyboard", "Tecla Super desbloqueada", ""),
+    0x0200: ("touchpad", "input-touchpad", "Touchpad activado", ""),
+    0x0300: ("touchpad", "input-touchpad", "Touchpad desactivado", ""),
+    0x0700: ("perfil", "power-profile-power-saver", "Perfil de energía: ahorro", ""),
+    0x0800: ("perfil", "power-profile-balanced", "Perfil de energía: equilibrado", ""),
+    0x0900: ("perfil", "power-profile-performance", "Perfil de energía: rendimiento", ""),
+}
+ids = {}
+
+
+def log(msg):
+    with open(f"{RUN}/slimbook-notify.log", "a") as f:
+        f.write(f"{time.strftime('%T')} {msg}\n")
+
+
+def notify(group, icon, title, body=""):
+    """Un aviso por grupo: el nuevo sustituye al anterior en vez de acumularse."""
+    log(title)
+    cmd = ["notify-send", "-p", "-a", "Slimbook", "-i", icon]
+    if group in ids:
+        cmd += ["-r", ids[group]]
+    r = subprocess.run(cmd + [title, body], capture_output=True, text=True)
+    if r.stdout.strip().isdigit():
+        ids[group] = r.stdout.strip()
+
+
+def radios(devs):
+    """{tipo: encendido}; tipo 1 = wifi, 2 = bluetooth."""
+    out = {}
+    for kind, blocked in devs.values():
+        if kind in (1, 2):
+            out[kind] = out.get(kind, False) or not blocked
+    return out
+
+
+def notify_radios(old, new):
+    changed = [k for k in new if k in old and new[k] != old[k]]
+    if not changed:
+        return
+    if len(new) > 1 and len(changed) > 1:
+        on = any(new.values())
+        notify("radio", "network-wireless" if on else "airplane-mode", "Modo avión desactivado" if on else "Modo avión activado",
+               "Wifi y bluetooth encendidos" if on else "Wifi y bluetooth apagados")
+        return
+    name, icon = {1: ("Wifi", "network-wireless"), 2: ("Bluetooth", "bluetooth")}[changed[0]]
+    notify("radio", icon, f"{name} {'activado' if new[changed[0]] else 'desactivado'}")
+
+
+def main():
+    lock = open(f"{RUN}/slimbook-notify.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)  # si queda uno de la sesión anterior, espera a que salga
+    sock = zmq.Context().socket(zmq.SUB)
+    sock.connect("ipc:///run/slimbook-service.socket")  # ZMQ reconecta solo si el servicio se reinicia
+    sock.setsockopt_string(zmq.SUBSCRIBE, "")
+    rf = os.open("/dev/rfkill", os.O_RDONLY | os.O_NONBLOCK)
+    poller = zmq.Poller()
+    poller.register(sock, zmq.POLLIN)
+    poller.register(rf, zmq.POLLIN)
+    devs, shown, pending = {}, None, True
+    while True:
+        ready = dict(poller.poll(500 if pending else 60000))
+        if sock in ready:
+            code = sock.recv_json().get("code")
+            if code in EVENTS:
+                notify(*EVENTS[code])
+            else:
+                log(f"evento 0x{code:04x} sin aviso")
+        if rf in ready:
+            try:
+                while True:
+                    idx, kind, op, soft, hard = struct.unpack("=IBBBB", os.read(rf, 64)[:8])
+                    if op == 1:
+                        devs.pop(idx, None)
+                    else:
+                        devs[idx] = (kind, bool(soft or hard))
+            except BlockingIOError:
+                pass
+            pending = True
+        elif pending and not ready:  # 0,5 s sin cambios: wifi y bluetooth cambian casi a la vez
+            new = radios(devs)
+            if shown is not None:
+                notify_radios(shown, new)
+            shown, pending = new, False
+        if not ready and not os.path.exists(HYPR):
+            return
+
+
+main()

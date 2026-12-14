@@ -1,0 +1,5 @@
+# Slimbook Creative 15 (CREA15-AI9-RTX5): el botón de la cámara (y el del candado, que bloquea la tecla Super) envía el código
+# atkbd e078 (0xf8), que el kernel no conoce ("Unknown key pressed"). Se mapea a KEY_CAMERA (XF86WebCam) para que
+# Hyprland lo vea (bin/camera-notify avisa del estado). La webcam la conecta/desconecta el firmware igualmente.
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnSLIMBOOK:pnCREA15-AI9-RTX5:*
+ KEYBOARD_KEY_f8=camera

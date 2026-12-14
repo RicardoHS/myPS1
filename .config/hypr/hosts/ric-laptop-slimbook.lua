@@ -38,5 +38,6 @@ hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("$HOME/.local/bin/lid-switch op
 hl.on("hyprland.start", function()
     hl.exec_cmd("$HOME/.local/bin/lid-inhibit")
     hl.exec_cmd("$HOME/.local/bin/power-watch")
+    hl.exec_cmd("$HOME/.local/bin/slimbook-notify")  -- avisos: Super, touchpad, perfil, wifi/avión
     hl.exec_cmd("/opt/1Password/1password --silent")
 end)

@@ -26,6 +26,9 @@ install -m 644 "$D/98-quiet-console.conf" /etc/sysctl.d/98-quiet-console.conf
 install -m 755 "$D/../nvidia-rtd3/nvidia-rtd3-rebind" /usr/local/sbin/nvidia-rtd3-rebind
 install -m 644 "$D/../nvidia-rtd3/nvidia-rtd3-rebind.service" /etc/systemd/system/nvidia-rtd3-rebind.service
 systemctl daemon-reload && systemctl enable nvidia-rtd3-rebind.service
+# Botón de privacidad de la cámara (código e078 desconocido para el kernel) -> KEY_CAMERA
+install -m 644 "$D/../keys/90-slimbook-keys.hwdb" /etc/udev/hwdb.d/90-slimbook-keys.hwdb
+systemd-hwdb update && udevadm trigger --sysname-match="event*"
 install -d -m 755 /etc/polkit-1/rules.d
 install -m 644 "$D/40-allow-hibernate.rules" /etc/polkit-1/rules.d/40-allow-hibernate.rules  # Ubuntu la bloquea por polkit
 sysctl -q -p /etc/sysctl.d/98-quiet-console.conf
