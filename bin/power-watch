@@ -1,0 +1,16 @@
+#!/bin/sh
+# Al enchufar o desenchufar el cargador recarga Hyprland, que elige la frecuencia de la pantalla según la corriente
+# (hosts/ric-laptop-slimbook.lua: 180 Hz con cargador, 60 Hz con batería). Lo arranca Hyprland al iniciar.
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/power-watch.pid"
+[ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+echo $$ > "$PIDFILE"
+ac() { cat /sys/class/power_supply/AC*/online 2>/dev/null | head -1; }
+last=$(ac)
+udevadm monitor --udev --subsystem-match=power_supply 2>/dev/null | while read -r line; do
+    case "$line" in *change*) ;; *) continue ;; esac
+    hyprctl version >/dev/null 2>&1 || exit 0          # la sesión terminó
+    now=$(ac)
+    [ "$now" = "$last" ] && continue
+    last=$now
+    sleep 1; hyprctl reload >/dev/null
+done

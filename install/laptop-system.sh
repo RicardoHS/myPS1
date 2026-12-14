@@ -3,7 +3,7 @@
 # Uso: sudo ./laptop-system.sh
 # 1) Hibernación:
 # Crea /swapfile (por defecto 34G, > RAM), configura resume en initramfs y GRUB, logind (tapa),
-# systemd-sleep (suspender y a las 3 h hibernar) y swappiness=1. Idempotente.
+# systemd-sleep (suspender y a los 10 min hibernar) y swappiness=1. Idempotente.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Ejecútalo con sudo" >&2; exit 1; }
 D="$(cd "$(dirname "$0")" && pwd)/hibernate"
@@ -22,6 +22,10 @@ swapon --show=NAME --noheadings | grep -qx "$SWAP" || swapon "$SWAP"
 install -m 644 "$D/99-swappiness.conf" /etc/sysctl.d/99-swappiness.conf
 sysctl -q -p /etc/sysctl.d/99-swappiness.conf
 install -m 644 "$D/98-quiet-console.conf" /etc/sysctl.d/98-quiet-console.conf
+# NVIDIA: con Linux 7.3 y driver < 620.85 no se apaga nunca (~5 W). Apaño temporal, ver el script
+install -m 755 "$D/../nvidia-rtd3/nvidia-rtd3-rebind" /usr/local/sbin/nvidia-rtd3-rebind
+install -m 644 "$D/../nvidia-rtd3/nvidia-rtd3-rebind.service" /etc/systemd/system/nvidia-rtd3-rebind.service
+systemctl daemon-reload && systemctl enable nvidia-rtd3-rebind.service
 install -d -m 755 /etc/polkit-1/rules.d
 install -m 644 "$D/40-allow-hibernate.rules" /etc/polkit-1/rules.d/40-allow-hibernate.rules  # Ubuntu la bloquea por polkit
 sysctl -q -p /etc/sysctl.d/98-quiet-console.conf

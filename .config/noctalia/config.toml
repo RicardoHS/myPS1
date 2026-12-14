@@ -20,7 +20,7 @@ margin_ends = 20
 start  = [ "keyhints", "launcher", "workspaces", "media", "active_window" ]
 center = [ "notifications", "group:hora", "weather" ]
 end = [
-    "tray", "caffeine",
+    "alexander/screen-toolkit:widget", "icefish/phone-connect:bar", "tray", "caffeine",
     "group:sistema",
     "keyboard_layout", "network", "group:energia",
     "session",
@@ -89,3 +89,9 @@ tooltip = "Atajos de teclado (SUPER+H)"
 
 [widget.keyhints.actions]
 left = "exec $HOME/.local/bin/keyhints"
+
+# Plugins (catálogo community). Screen Toolkit: OCR, QR, paleta, grabación… Phone Connect: móvil vía KDE Connect
+# (apt kdeconnect sshfs; kdeconnectd lo arranca conf/autostart.lua).
+# (herramientas externas: tesseract, zbar-tools, qrencode, ffmpeg, wf-recorder, pulseaudio-utils, translate-shell).
+[plugins]
+enabled = [ "alexander/screen-toolkit", "icefish/phone-connect" ]
