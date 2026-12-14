@@ -1,0 +1,16 @@
+#!/bin/sh
+# Luz del teclado: kbd-light up|down|toggle. Se cambia vía logind (SetBrightness), que lo permite al usuario de la
+# sesión sin ser root (el fichero de /sys es root:input). Pasos del 20 %; toggle recuerda el último nivel.
+LED=$(ls -d /sys/class/leds/*kbd_backlight 2>/dev/null | head -1)
+[ -n "$LED" ] || exit 0
+NAME=$(basename "$LED"); MAX=$(cat "$LED/max_brightness"); CUR=$(cat "$LED/brightness")
+STEP=$(( MAX / 5 )); [ "$STEP" -gt 0 ] || STEP=1
+SAVE="${XDG_RUNTIME_DIR:-/tmp}/kbd-light.last"
+case "$1" in
+    up)     NEW=$(( CUR + STEP )); [ "$NEW" -gt "$MAX" ] && NEW=$MAX ;;
+    down)   NEW=$(( CUR - STEP )); [ "$NEW" -lt 0 ] && NEW=0 ;;
+    toggle) if [ "$CUR" -gt 0 ]; then echo "$CUR" > "$SAVE"; NEW=0; else NEW=$(cat "$SAVE" 2>/dev/null || echo $(( MAX / 2 ))); fi ;;
+    *) echo "uso: kbd-light up|down|toggle"; exit 1 ;;
+esac
+busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session \
+    SetBrightness ssu leds "$NAME" "$NEW"
