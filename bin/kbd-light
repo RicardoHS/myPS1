@@ -1,16 +1,20 @@
 #!/bin/sh
-# Luz del teclado: kbd-light up|down|toggle. Se cambia vía logind (SetBrightness), que lo permite al usuario de la
+# Luz del teclado: kbd-light up|down|toggle (teclas Fn) | idle|resume (hypridle: apagar sin uso y volver). Se cambia vía logind (SetBrightness), que lo permite al usuario de la
 # sesión sin ser root (el fichero de /sys es root:input). Pasos del 20 %; toggle recuerda el último nivel.
 LED=$(ls -d /sys/class/leds/*kbd_backlight 2>/dev/null | head -1)
 [ -n "$LED" ] || exit 0
 NAME=$(basename "$LED"); MAX=$(cat "$LED/max_brightness"); CUR=$(cat "$LED/brightness")
 STEP=$(( MAX / 5 )); [ "$STEP" -gt 0 ] || STEP=1
 SAVE="${XDG_RUNTIME_DIR:-/tmp}/kbd-light.last"
+IDLE="${XDG_RUNTIME_DIR:-/tmp}/kbd-light.idle"   # solo existe si la apagó la inactividad
 case "$1" in
     up)     NEW=$(( CUR + STEP )); [ "$NEW" -gt "$MAX" ] && NEW=$MAX ;;
     down)   NEW=$(( CUR - STEP )); [ "$NEW" -lt 0 ] && NEW=0 ;;
     toggle) if [ "$CUR" -gt 0 ]; then echo "$CUR" > "$SAVE"; NEW=0; else NEW=$(cat "$SAVE" 2>/dev/null || echo $(( MAX / 2 ))); fi ;;
-    *) echo "uso: kbd-light up|down|toggle"; exit 1 ;;
+    # idle solo actúa con la luz en el nivel mínimo: si está más alta es que se quiere encendida
+    idle)   [ "$CUR" -gt 0 ] && [ "$CUR" -le "$STEP" ] || exit 0; echo "$CUR" > "$IDLE"; NEW=0 ;;
+    resume) [ -f "$IDLE" ] || exit 0; NEW=$(cat "$IDLE"); rm -f "$IDLE"; [ "$CUR" -eq 0 ] || exit 0 ;;
+    *) echo "uso: kbd-light up|down|toggle|idle|resume"; exit 1 ;;
 esac
 busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session \
     SetBrightness ssu leds "$NAME" "$NEW"

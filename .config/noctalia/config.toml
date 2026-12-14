@@ -8,6 +8,12 @@ telemetry_enabled = false
 [location]
 auto_locate = true   # ubicación automática (tiempo y luz nocturna)
 
+# Brillo según la salida y la puesta de sol (el Slimbook no tiene sensor de luz)
+[brightness]
+enable_scheduled_brightness = true
+scheduled_day_brightness = 0.60
+scheduled_night_brightness = 0.27
+
 [theme]
 mode = "dark"
 source = "custom"
